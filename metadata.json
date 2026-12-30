@@ -1,0 +1,6 @@
+{
+  "name": "LN MMO",
+  "description": "Nền tảng thương mại Hybrid MMO của LN AGENCY — Earn Smarter. Grow Faster.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,424 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly visible non-PII profile information for leaderboard and referral attribution.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "level": { "type": "string", "enum": ["Starter", "Bronze", "Silver", "Gold", "Platinum", "Diamond"] },
+        "lifetimeEarned": { "type": "number" },
+        "tasksCompleted": { "type": "number" },
+        "referralCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "referralCode", "level", "lifetimeEarned", "tasksCompleted", "referralCount", "createdAt", "updatedAt"]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Private PII profile isolated from public reads. Strictly owner or admin only.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "referredByCode": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending_verification"] },
+        "emailVerified": { "type": "boolean" },
+        "acceptedTerms": { "type": "boolean" },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "username", "email", "phone", "referralCode", "status", "emailVerified", "acceptedTerms", "createdAt", "updatedAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique username lookup mapping lowercase username to uid.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "RBAC role assignment managed strictly by Super Admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "MODERATOR", "FINANCE", "SUPPORT", "USER"] },
+        "email": { "type": "string", "maxLength": 160 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "email", "updatedBy", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "LN POINT wallet balances for each user. Direct client mutations forbidden for standard users.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pendingPoints": { "type": "number" },
+        "availablePoints": { "type": "number" },
+        "lockedPoints": { "type": "number" },
+        "lifetimeEarned": { "type": "number" },
+        "redeemedPoints": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "pendingPoints", "availablePoints", "lockedPoints", "lifetimeEarned", "redeemedPoints", "updatedAt"]
+    },
+    "WalletLedgerEntry": {
+      "title": "WalletLedgerEntry",
+      "description": "Immutable financial ledger entry for every LN POINT change.",
+      "type": "object",
+      "properties": {
+        "txId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": {
+          "type": "string",
+          "enum": ["TASK_REWARD", "CHECKIN_REWARD", "REFERRAL_REWARD", "ADMIN_ADJUSTMENT", "WITHDRAWAL_LOCK", "WITHDRAWAL_REFUND", "WITHDRAWAL_SETTLEMENT", "POINT_CONVERSION"]
+        },
+        "amount": { "type": "number" },
+        "balanceBefore": { "type": "number" },
+        "balanceAfter": { "type": "number" },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "description": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["completed", "pending", "reversed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["txId", "userId", "type", "amount", "balanceBefore", "balanceAfter", "referenceId", "description", "status", "createdAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Hybrid MMO task definition managed by Admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["LINK", "WEBSITE", "SOCIAL", "SURVEY", "SPECIAL"] },
+        "rewardPoints": { "type": "number" },
+        "estimatedMinutes": { "type": "number" },
+        "quotaTotal": { "type": "number" },
+        "quotaUsed": { "type": "number" },
+        "partnerName": { "type": "string", "maxLength": 100 },
+        "verificationMode": { "type": "string", "enum": ["WEBHOOK_VERIFIED", "MANUAL_REVIEW"] },
+        "targetUrl": { "type": "string", "maxLength": 500 },
+        "instructions": { "type": "string", "maxLength": 1200 },
+        "conditions": { "type": "string", "maxLength": 600 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "paused", "expired"] },
+        "expiresAt": { "type": "string", "maxLength": 40 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "category", "rewardPoints", "estimatedMinutes", "quotaTotal", "quotaUsed", "partnerName", "verificationMode", "targetUrl", "instructions", "conditions", "featured", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "TaskSession": {
+      "title": "TaskSession",
+      "description": "User attempt session for a specific task. Transitions to Pending Verification with user proof; only staff/backend approve.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskTitle": { "type": "string", "maxLength": 140 },
+        "taskCategory": { "type": "string", "enum": ["LINK", "WEBSITE", "SOCIAL", "SURVEY", "SPECIAL"] },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "rewardPoints": { "type": "number" },
+        "trackingCode": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["in_progress", "pending_verification", "completed", "rejected", "expired"] },
+        "proofText": { "type": "string", "maxLength": 800 },
+        "proofUrl": { "type": "string", "maxLength": 500 },
+        "reviewNote": { "type": "string", "maxLength": 400 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sessionId", "taskId", "taskTitle", "taskCategory", "userId", "rewardPoints", "trackingCode", "status", "createdAt", "updatedAt"]
+    },
+    "BankAccount": {
+      "title": "BankAccount",
+      "description": "Private bank account details for withdrawals. Never public.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "bankName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "accountNumber": { "type": "string", "minLength": 6, "maxLength": 30, "pattern": "^[0-9]+$" },
+        "accountHolder": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "bankName", "accountNumber", "accountHolder", "isDefault", "createdAt", "updatedAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "VNĐ withdrawal request with immutable exchange rate snapshot.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "pointsRequested": { "type": "number" },
+        "rateSnapshotPointsPerVnd": { "type": "number" },
+        "grossVnd": { "type": "number" },
+        "feeVnd": { "type": "number" },
+        "netVnd": { "type": "number" },
+        "bankName": { "type": "string", "maxLength": 80 },
+        "accountNumber": { "type": "string", "maxLength": 30, "pattern": "^[0-9]+$" },
+        "accountHolder": { "type": "string", "maxLength": 100 },
+        "note": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "processing", "approved", "paid", "rejected", "cancelled"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "processedBy": { "type": "string", "maxLength": 128 },
+        "accountVerificationStatus": { "type": "string", "enum": ["unverified", "verified", "mismatch", "manual"] },
+        "verifiedAccountName": { "type": "string", "maxLength": 120 },
+        "payoutMode": { "type": "string", "enum": ["auto", "manual"] },
+        "receiptUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "pointsRequested", "rateSnapshotPointsPerVnd", "grossVnd", "feeVnd", "netVnd", "bankName", "accountNumber", "accountHolder", "status", "createdAt", "updatedAt"]
+    },
+    "DailyCheckin": {
+      "title": "DailyCheckin",
+      "description": "Daily check-in record keyed by userId_YYYY-MM-DD in Asia/Ho_Chi_Minh timezone.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 160, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "streakDay": { "type": "number" },
+        "rewardPoints": { "type": "number" },
+        "timezone": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "dateKey", "streakDay", "rewardPoints", "timezone", "createdAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Referral attribution linking referrer and referred user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredUserId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredUsername": { "type": "string", "maxLength": 32 },
+        "referralCode": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["registered", "qualified", "rewarded", "flagged"] },
+        "commissionPoints": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referrerId", "referredUserId", "referredUsername", "referralCode", "status", "commissionPoints", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "message": { "type": "string", "maxLength": 500 },
+        "category": { "type": "string", "enum": ["reward", "withdrawal", "task", "referral", "system", "support"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "category", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Support ticket owned by a user and handled by Support/Admin staff.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 4, "maxLength": 140 },
+        "category": { "type": "string", "enum": ["task", "withdrawal", "account", "referral", "other"] },
+        "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved", "closed"] },
+        "lastMessagePreview": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "subject", "category", "priority", "status", "lastMessagePreview", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Message inside a support ticket subcollection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["USER", "SUPPORT", "ADMIN", "SUPER_ADMIN"] },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketId", "senderId", "senderRole", "senderName", "body", "createdAt"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "Global platform configuration controlled by Super Admin.",
+      "type": "object",
+      "properties": {
+        "pointsPerVnd": { "type": "number" },
+        "minWithdrawalPoints": { "type": "number" },
+        "maxWithdrawalPoints": { "type": "number" },
+        "dailyWithdrawalLimitPoints": { "type": "number" },
+        "requireVerifiedEmailForWithdrawal": { "type": "boolean" },
+        "withdrawalFeePercent": { "type": "number" },
+        "withdrawalFixedFeeVnd": { "type": "number" },
+        "timezone": { "type": "string", "maxLength": 50 },
+        "checkinRewards": { "type": "object" },
+        "referralFixedBonus": { "type": "number" },
+        "referralPercent": { "type": "number" },
+        "announcement": { "type": "string", "maxLength": 400 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pointsPerVnd", "minWithdrawalPoints", "maxWithdrawalPoints", "withdrawalFeePercent", "withdrawalFixedFeeVnd", "timezone", "checkinRewards", "referralFixedBonus", "referralPercent", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable audit record of every privileged admin/finance action.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 80 },
+        "targetType": { "type": "string", "maxLength": 60 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorEmail", "actorRole", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "FraudReport": {
+      "title": "FraudReport",
+      "description": "User or moderator report for suspicious activity.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUserId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "reviewing", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "reason", "status", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Public news & announcements managed by Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "enum": ["news", "policy", "campaign", "maintenance"] },
+        "published": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "body", "category", "published", "createdBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public member profiles for leaderboard and referral counts."
+    },
+    "/user_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Private user PII strictly isolated to owner and admin staff."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique lowercase username reservation map."
+    },
+    "/user_roles/{userId}": {
+      "schema": { "$ref": "#/entities/UserRole" },
+      "description": "Privileged RBAC role assignments managed solely by Super Admin."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "User LN POINT wallet balance state."
+    },
+    "/wallet_ledger/{txId}": {
+      "schema": { "$ref": "#/entities/WalletLedgerEntry" },
+      "description": "Immutable financial transaction ledger entries."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/Task" },
+      "description": "Hybrid MMO tasks catalog."
+    },
+    "/task_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/TaskSession" },
+      "description": "User task attempt sessions and verification workflow."
+    },
+    "/bank_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccount" },
+      "description": "Private bank account info strictly isolated to owner and Finance/Super Admin."
+    },
+    "/withdrawal_requests/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "VNĐ withdrawal requests with exchange rate snapshots."
+    },
+    "/daily_checkins/{checkinId}": {
+      "schema": { "$ref": "#/entities/DailyCheckin" },
+      "description": "Daily check-in logs enforcing once-per-day Asia/Ho_Chi_Minh."
+    },
+    "/referrals/{referralId}": {
+      "schema": { "$ref": "#/entities/ReferralRecord" },
+      "description": "Referral attribution records."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/support_tickets/{ticketId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Ticket message thread subcollection."
+    },
+    "/system_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettings" },
+      "description": "Global platform financial & check-in settings."
+    },
+    "/admin_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Immutable audit logs for admin/finance operations."
+    },
+    "/fraud_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/FraudReport" },
+      "description": "Fraud and abuse reports."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Platform announcements and news."
+    }
+  }
+}
